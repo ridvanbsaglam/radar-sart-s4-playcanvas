@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SIGNAL IN THE FOG — RADAR SART S4 Simulator (PlayCanvas · RS_style)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c1018'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23e8471c' stroke-width='2.4'/%3E%3Cline x1='16' y1='10' x2='16' y2='22' stroke='%23eab308' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@200;300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script type="module" crossorigin src="./assets/index-B_tdAbAW.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CCz94Rj9.css">
+</head>
+<body>
+  <canvas id="application-canvas"></canvas>
+
+  <!-- Loading Veil (instant boot feedback, fades out once GLB mounts) -->
+  <div id="boot-loader" class="boot-loader">
+    <div class="boot-inner">
+      <div class="boot-kicker">PLAYCANVAS ENGINE // IMO A.802(19)</div>
+      <div class="boot-title">RADAR SART S4</div>
+      <div class="boot-bar-track"><div id="boot-bar-fill" class="boot-bar-fill"></div></div>
+      <div id="boot-status" class="boot-status">Initializing WebGL2 PBR Engine...</div>
+    </div>
+  </div>
+
+  <!-- 3D Surface (+) Pins & Hover/Inspect Floating Glass Layer -->
+  <div id="pins-layer" class="pins-layer"></div>
+
+  <!-- RS_style Main In-Game HUD (88%+ Unobstructed 3D Viewport) -->
+  <div id="hud-root" class="hud-root hidden">
+    <!-- Top-Left Borderless Editorial Header (Ref 1 & 2) -->
+    <div class="hud-tl">
+      <div id="hud-kicker" class="rs-kicker">M/V BOREALIS // EMERGENCY DRILL</div>
+      <div class="rs-title-thin">RADAR SART S4</div>
+      <div id="hud-sub" class="rs-sub">9.2–9.5 GHz X-BAND · IMO A.802(19)</div>
+    </div>
+
+    <!-- Top-Center Transient Smoky Hairline Toast -->
+    <div id="hud-toast" class="hud-toast hidden">
+      <span class="corner-notch"></span>
+      <span id="hud-toast-text"></span>
+    </div>
+
+    <!-- Top-Right Borderless Ref-3 Tabular Telemetry -->
+    <div class="hud-tr">
+      <div class="tel-col">
+        <span class="tel-k">SOLAS STEPS:</span>
+        <span id="tel-steps" class="tel-v">0/4</span>
+      </div>
+      <div class="tel-col">
+        <span class="tel-k">RANGE:</span>
+        <span id="tel-range" class="tel-v">3.2 NM</span>
+      </div>
+      <div class="tel-col">
+        <span class="tel-k">TIME:</span>
+        <span id="tel-time" class="tel-v">00:00</span>
+      </div>
+    </div>
+
+    <!-- Left Edge Borderless Ref-2 Radio-Dot Chapter / Step Rail -->
+    <nav id="chapter-rail" class="chapter-rail"></nav>
+
+    <!-- Right Edge Borderless Ref-2 Monochrome Vector Icon Strip -->
+    <aside class="icon-rail">
+      <button id="ico-operate" class="rs-icon-btn active" data-tip="OPERATE 3D" aria-label="Operate 3D"></button>
+      <button id="ico-cutaway" class="rs-icon-btn" data-tip="CUTAWAY" aria-label="Cutaway"></button>
+      <button id="ico-step" class="rs-icon-btn" data-tip="NEXT STEP" aria-label="Next Step"></button>
+      <button id="ico-test" class="rs-icon-btn" data-tip="HOLD TEST" aria-label="Hold Test"></button>
+      <button id="ico-audio" class="rs-icon-btn" data-tip="AUDIO: ON" aria-label="Audio Toggle"></button>
+      <button id="ico-menu" class="rs-icon-btn" data-tip="MAIN MENU" aria-label="Main Menu"></button>
+    </aside>
+
+    <!-- Quiet Borderless Floating Vertical Cutaway Scrubber (visible ONLY in Cutaway!) -->
+    <div id="cutaway-scrubber" class="cutaway-scrubber hidden">
+      <span class="scrub-k">SLICE</span>
+      <input id="slice-range" type="range" min="0" max="100" value="46" orient="vertical" />
+      <span id="slice-val" class="scrub-v">46%</span>
+      <button id="btn-slice-full" class="scrub-btn">FULL</button>
+    </div>
+
+    <!-- Bottom-Left Live Tactical Smoky Glass Comms Plate (slides in ONLY when speaking!) -->
+    <div id="comms-plate" class="comms-plate hidden">
+      <span id="comms-notch" class="corner-notch"></span>
+      <div class="comms-row">
+        <div class="comms-portrait-wrap">
+          <img id="comms-portrait" src="" alt="" />
+          <div id="comms-portrait-ul" class="portrait-ul"></div>
+        </div>
+        <div class="comms-body">
+          <div class="comms-hdr">
+            <span id="comms-channel" class="comms-channel">VHF CH-16</span>
+            <button id="comms-close" class="comms-close" aria-label="Close">×</button>
+          </div>
+          <div id="comms-speaker" class="comms-speaker">2ND OFF. ELENA ROSTOVA</div>
+          <div id="comms-msg" class="comms-msg"></div>
+        </div>
+      </div>
+      <div id="comms-homing" class="comms-homing hidden">
+        <span id="comms-homing-lbl" class="homing-lbl">HOMING 3.2 NM</span>
+        <div id="comms-homing-segs" class="seg-bar"></div>
+      </div>
+    </div>
+
+    <!-- Bottom-Right Frameless Smoky Top-Hairline X-Band Radar PPI + Segmented Bars -->
+    <div id="radar-card" class="radar-card">
+      <span id="radar-notch" class="corner-notch"></span>
+      <div class="radar-top">
+        <canvas id="radar-canvas" width="260" height="260"></canvas>
+        <div class="radar-controls">
+          <div class="radar-k">X-BAND //</div>
+          <div class="radar-t">PPI SCOPE</div>
+          <button id="btn-radar-scan" class="radar-scan-btn">SCAN: OFF</button>
+          <div class="radar-nm-row">
+            <button id="btn-nm-minus" class="radar-nm-btn">− NM</button>
+            <button id="btn-nm-plus" class="radar-nm-btn">+ NM</button>
+          </div>
+        </div>
+      </div>
+      <div class="radar-bars">
+        <div class="rbar-row">
+          <span id="radar-led-dot" class="led-dot"></span>
+          <span class="rbar-k">TX</span>
+          <span id="radar-tx-val" class="rbar-v">OFF</span>
+          <div id="radar-tx-segs" class="seg-bar"></div>
+        </div>
+        <div class="rbar-row">
+          <span class="led-spacer"></span>
+          <span class="rbar-k">RNG</span>
+          <span id="radar-rng-val" class="rbar-v">3.2 NM</span>
+          <div id="radar-rng-segs" class="seg-bar"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom-Left Ref-2 Quiet Utility Icons + Ref-1 Borderless Prompts -->
+    <div class="hud-bl">
+      <button id="ico-theme" class="rs-icon-btn sm" data-tip="LIGHT STUDIO" aria-label="Toggle Light Studio"></button>
+      <button id="ico-eye" class="rs-icon-btn sm" data-tip="FULL CUTAWAY" aria-label="Toggle Cutaway"></button>
+      <button id="ico-reset" class="rs-icon-btn sm" data-tip="RESET" aria-label="Reset"></button>
+      <span class="bl-sep"></span>
+      <span class="bl-prompts">(LMB) Direct Operate &nbsp;·&nbsp; (Drag) Orbit &nbsp;·&nbsp; (C) Cutaway &nbsp;·&nbsp; (T) Studio Theme &nbsp;·&nbsp; (1–6) Views</span>
+    </div>
+
+    <!-- Very Bottom Edge Ref-3 Full-Width Progress Bar -->
+    <div id="hud-progress-lbl" class="edge-progress-lbl">PROGRESS: 0/4</div>
+    <div class="edge-progress-track"><div id="hud-progress-fill" class="edge-progress-fill"></div></div>
+  </div>
+
+  <!-- TITLE OVERLAY (RS_style Register-1 Tactical Dark Editorial Loadouts DNA) -->
+  <section id="title-overlay" class="overlay-screen title-overlay">
+    <div class="title-scrim"></div>
+    <div class="title-content">
+      <div class="title-hdr">
+        <div class="rs-kicker">MAIN MENU // STCW GMDSS TRAINING · PLAYCANVAS</div>
+        <h1 class="title-h1">SIGNAL IN THE FOG</h1>
+      </div>
+
+      <div class="title-cards">
+        <button id="btn-start-scenario" class="tactical-card active">
+          <span class="corner-notch"></span>
+          <div class="tc-k">01 // RECOMMENDED</div>
+          <div class="tc-t">START EMERGENCY SCENARIO</div>
+          <div class="tc-d">M/V Borealis distress briefing, live crew VHF comms, 4-step Direct-3D SOLAS deployment &amp; SAR-07 homing.</div>
+        </button>
+
+        <button id="btn-start-lab" class="tactical-card">
+          <span class="corner-notch"></span>
+          <div class="tc-k">02 // STUDIO SHOWCASE</div>
+          <div class="tc-t">FREE INSPECTION LAB</div>
+          <div class="tc-d">Bright neutral gallery studio, giant 3D backdrop typography, 0–100% live cutaway &amp; 13 clickable components.</div>
+        </button>
+
+        <div class="title-cast">
+          <div class="cast-item">
+            <div class="cast-p"><img src="./assets/narrative/portrait_captain.png" alt="Capt. Vance" /><span class="portrait-ul amber"></span></div>
+            <div><div class="cast-n">ARTHUR VANCE</div><div class="cast-r amber">MASTER</div></div>
+          </div>
+          <div class="cast-item">
+            <div class="cast-p"><img src="./assets/narrative/portrait_officer.png" alt="2nd Off. Rostova" /><span class="portrait-ul amber"></span></div>
+            <div><div class="cast-n">ELENA ROSTOVA</div><div class="cast-r amber">GMDSS OFFICER</div></div>
+          </div>
+          <div class="cast-item">
+            <div class="cast-p"><img src="./assets/narrative/portrait_sar07.png" alt="Rescue SAR-07" /><span class="portrait-ul emerald"></span></div>
+            <div><div class="cast-n">RESCUE SAR-07</div><div class="cast-r emerald">COAST GUARD HELO</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="title-foot">(ENTER) Launch Emergency Scenario &nbsp;·&nbsp; (L) Free Inspection Lab &nbsp;·&nbsp; PlayCanvas Engine · RS_style</div>
+    </div>
+
+    <!-- Bottom-Right Ref-1 Hardware Spec Segmented Bars -->
+    <div id="title-specs" class="title-specs"></div>
+  </section>
+
+  <!-- ACT 1 BRIEFING OVERLAY (Ref-3 Pure-White Welcome Card + Ref-1 Smoky Top-Hairline Radio Beats) -->
+  <section id="briefing-overlay" class="overlay-screen briefing-overlay hidden">
+    <div id="briefing-bg" class="briefing-bg" style="background-image: url('./assets/narrative/bg_bridge_crisis.png');"></div>
+    <div class="briefing-dim"></div>
+
+    <!-- Borderless Ref-3 Corner Telemetry -->
+    <div class="briefing-tl">
+      <div class="tel-col left"><span class="tel-k">VESSEL:</span><span class="tel-v">M/V BOREALIS</span></div>
+      <div class="tel-col left"><span class="tel-k">SOLAS STEPS:</span><span class="tel-v">0/4</span></div>
+    </div>
+    <div class="briefing-tr">
+      <div class="tel-col"><span class="tel-k">VISIBILITY:</span><span class="tel-v">&lt; 0.2 NM</span></div>
+      <div class="tel-col"><span class="tel-k">UTC:</span><span class="tel-v">02:14</span></div>
+    </div>
+
+    <!-- Beat 0: Pure RS_style Ref-3 High-Contrast White Welcome Card -->
+    <div id="welcome-card-wrap" class="welcome-card-wrap">
+      <div class="welcome-card">
+        <button id="btn-welcome-skip" class="welcome-x" aria-label="Skip Briefing">×</button>
+        <div id="welcome-emblem" class="welcome-emblem"></div>
+        <h2 class="welcome-h2">WELCOME TO THE<br/>SOLAS RADAR SART DRILL</h2>
+        <div class="welcome-sub">M/V BOREALIS · NORTH SEA EMERGENCY DEPLOYMENT</div>
+        <p class="welcome-p">
+          Follow the crew's VHF briefing, then click directly on the (+) pins on the 3D SART hardware.<br/>
+          Release the strap, snap the crimson tab, switch ON (1), and extend the pole above 1.0 m.
+        </p>
+        <div class="welcome-rule"></div>
+        <button id="btn-welcome-begin" class="welcome-cta">BEGIN BRIDGE BRIEFING &nbsp;→</button>
+      </div>
+    </div>
+
+    <!-- Beats 1..5: Pure Ref-1 Smoky Top-Hairline Radio Dialogue Plate -->
+    <div id="briefing-stage" class="briefing-stage hidden">
+      <div id="briefing-plate" class="briefing-plate">
+        <span id="briefing-notch" class="corner-notch"></span>
+        <div class="bp-portrait">
+          <img id="bp-img" src="" alt="" />
+          <div id="bp-ul" class="portrait-ul"></div>
+        </div>
+        <div class="bp-main">
+          <div class="bp-hdr">
+            <div>
+              <div id="bp-speaker" class="bp-speaker">CAPT. ARTHUR VANCE</div>
+              <div id="bp-role" class="bp-role">MASTER · M/V BOREALIS (IMO 9482710)</div>
+            </div>
+            <div class="bp-chan-wrap">
+              <canvas id="bp-wave" width="92" height="24"></canvas>
+              <span id="bp-channel" class="bp-channel">BRIDGE INTERCOM</span>
+            </div>
+          </div>
+          <div id="bp-stamp" class="bp-stamp">02:14 UTC · NORTH SEA</div>
+          <div id="bp-text" class="bp-text"></div>
+          <div class="bp-foot">
+            <span class="bp-hint">(SPACE) Continue &nbsp;·&nbsp; (ESC) Skip Briefing</span>
+            <button id="btn-bp-next" class="bp-next">NEXT TRANSMISSION &nbsp;→</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="briefing-progress-lbl" class="edge-progress-lbl">PROGRESS: 1/6</div>
+    <div class="edge-progress-track"><div id="briefing-progress-fill" class="edge-progress-fill"></div></div>
+  </section>
+
+  <!-- ACT 3 DEBRIEF OVERLAY (Ref-1 Smoky Edge-to-Edge Band + 5-Segment STCW Performance Bars) -->
+  <section id="debrief-overlay" class="overlay-screen debrief-overlay hidden">
+    <div class="debrief-veil"></div>
+    <div class="debrief-band">
+      <span class="corner-notch emerald lg"></span>
+      <div class="debrief-grid">
+        <div class="debrief-left">
+          <div class="rs-kicker">STCW RATING //</div>
+          <div id="debrief-grade" class="debrief-grade">A+</div>
+          <div id="debrief-score" class="debrief-score">100 / 100</div>
+        </div>
+        <div class="debrief-vsep"></div>
+        <div class="debrief-right">
+          <div class="rs-kicker emerald">ABERDEEN MRCC // RESCUE LOG</div>
+          <h2 class="debrief-h2">RESCUE CONFIRMED — LIFERAFT LOCATED</h2>
+          <div id="debrief-verdict" class="debrief-verdict">EXEMPLARY STCW GMDSS EXECUTION</div>
+
+          <div id="debrief-bars" class="debrief-bars"></div>
+
+          <div class="debrief-comm">
+            <div class="cast-p md"><img src="./assets/narrative/portrait_captain.png" alt="" /><span class="portrait-ul amber"></span></div>
+            <div class="cast-p md"><img src="./assets/narrative/portrait_sar07.png" alt="" /><span class="portrait-ul emerald"></span></div>
+            <div class="debrief-quote">
+              <div class="dq-k">CAPT. ARTHUR VANCE // COAST GUARD RESCUE SAR-07</div>
+              <div class="dq-t">"Clean 12-dot X-Band SART acquisition through freezing fog, expanding smoothly into concentric radar arcs at 1.2 NM. All 18 crew recovered."</div>
+            </div>
+          </div>
+
+          <div class="debrief-actions">
+            <button id="btn-debrief-lab" class="debrief-btn primary"><span class="corner-notch sm"></span>OPEN IN LIGHT STUDIO LAB</button>
+            <button id="btn-debrief-replay" class="debrief-btn">REPLAY SCENARIO</button>
+            <button id="btn-debrief-menu" class="debrief-btn muted">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>
